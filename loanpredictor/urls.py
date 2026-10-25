@@ -20,5 +20,7 @@ from loanapprover import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.index,name='index'),
-    path('result/',views.result,name='result')
+    path('result/',views.result,name='result'),
+    path('applications/', views.history, name='history'),
+    path('applications/<int:pk>/', views.application_detail, name='application_detail'),
 ]

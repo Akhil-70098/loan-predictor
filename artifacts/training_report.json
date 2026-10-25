@@ -1,0 +1,45 @@
+{
+  "model_version": "62288c53234a",
+  "trained_at": "2026-10-25T16:52:13.891554+00:00",
+  "sklearn_version": "1.8.0",
+  "seed": 42,
+  "data_sha256": {
+    "modified.csv": "bf2f0d8f447bc5cdf3bda1c1bc639199f80b4912bfb31590f12537dc6f110145",
+    "interest.csv": "234ef12e8cec01de0f4b3c7838ecb0fac5e40ab328311bbd09b624c6c6d12f3a"
+  },
+  "loan": {
+    "eligible_rows": 614,
+    "excluded_test_rows": 367,
+    "training_rows": 491,
+    "holdout_rows": 123,
+    "accuracy": 0.8211382113821138,
+    "balanced_accuracy": 0.7178018575851394,
+    "baseline_accuracy": 0.6910569105691057,
+    "confusion_matrix_labels_0_1": [
+      [
+        17,
+        21
+      ],
+      [
+        1,
+        84
+      ]
+    ]
+  },
+  "interest": {
+    "training_rows": 499,
+    "holdout_rows": 482,
+    "mae": 0.002371542185338864,
+    "r2": 0.9682969088639538,
+    "baseline_mae": 0.07262865980924509
+  },
+  "limitations": [
+    "Static preprocessed data; source and preprocessing provenance unavailable.",
+    "Loan CSV test labels excluded because their provenance is unknown.",
+    "Education assumed 0=graduate, 1=not graduate based on conventional dataset encoding.",
+    "Term interpreted as months and loan amount as thousands; original units unverified.",
+    "Interest values mostly 0.5; rate period and units are undocumented. Not an APR quote.",
+    "Metrics evaluate supplied preprocessed data; upstream preprocessing leakage cannot be ruled out.",
+    "Demographic inputs may encode bias; academic demonstration only."
+  ]
+}

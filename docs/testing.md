@@ -1,0 +1,27 @@
+# Tested scenarios
+
+Run `python manage.py test` from the activated environment. The current suite contains **15 tests**. It uses a temporary test database and does not populate or clear the application’s real SQLite records.
+
+| Scenario | Verified behaviour |
+| --- | --- |
+| Fictional profile: applicant income 5849, co-income 0, loan 120, term 360, credit indicator Yes, urban property, graduate, married, not self-employed, no dependents | Actual retrained model predicts approval; record saves and result opens. |
+| Same fictional profile with credit indicator No | Actual retrained model predicts non-approval; saved detail shows that outcome. |
+| Applicant income 0, co-applicant income 3000.50, optional contact fields blank | Accepted and stored; combined income displays correctly. |
+| Both incomes zero; either income negative | Validation error; no application saved. |
+| Zero or negative loan amount | Validation error; no application saved. |
+| Missing applicant name, missing required fields, invalid email or phone | Validation error; no application saved. |
+| Non-numeric, NaN, or infinite income | Validation error; no application saved. |
+| Zero, fractional, or excessive term; unknown choice values | Validation error; no application saved. |
+| Two valid submissions | Both appear in that browser’s history; older details remain accessible. |
+| Returning browser with the same session cookie | Saved records reopen from the database. |
+| Different browser guesses a record ID | Detail returns 404; history does not reveal the other browser’s record. |
+| Twelve saved applications | History paginates into ten records and two records. |
+| Refresh saved result | No duplicate application created. |
+| Existing record from before browser ownership | Only the record referenced by the existing session is adopted; unrelated legacy records remain inaccessible. |
+| Missing model files | Friendly error; no partial application saved. |
+| Submission without a CSRF token | Request rejected. |
+| Training/inference contract | Education encoding and interest feature order verified. |
+
+Browser checks also verified a saved record from before a server restart, creating a non-approval example, listing it alongside an earlier approval example, and reopening the earlier record with its full details. Desktop and mobile history layouts were inspected; the mobile page has no horizontal page overflow and its table scrolls sideways.
+
+SQLite checks verify that the demo inputs and outcomes are stored and that the database passes its integrity check. These checks cover representative positive, negative, validation, and access-control cases. They are not an exhaustive test of every possible profile or proof of a real lending outcome.
