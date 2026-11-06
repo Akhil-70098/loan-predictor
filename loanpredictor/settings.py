@@ -126,3 +126,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
+
+# The application helper requires a real local Ollama model.
+LOAN_HELPER_MODEL = os.environ.get('LOAN_HELPER_MODEL', 'qwen3:4b-instruct')

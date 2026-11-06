@@ -1,6 +1,6 @@
 # Tested scenarios
 
-Run `python manage.py test` from the activated environment. The current suite contains **15 tests**. It uses a temporary test database and does not populate or clear the application’s real SQLite records.
+Run `python manage.py test` from the activated environment. The current suite contains **38 tests** (15 core application tests and 23 agent tests). It uses a temporary test database and does not populate or clear the application’s real SQLite records.
 
 | Scenario | Verified behaviour |
 | --- | --- |
@@ -25,3 +25,10 @@ Run `python manage.py test` from the activated environment. The current suite co
 Browser checks also verified a saved record from before a server restart, creating a non-approval example, listing it alongside an earlier approval example, and reopening the earlier record with its full details. Desktop and mobile history layouts were inspected; the mobile page has no horizontal page overflow and its table scrolls sideways.
 
 SQLite checks verify that the demo inputs and outcomes are stored and that the database passes its integrity check. These checks cover representative positive, negative, validation, and access-control cases. They are not an exhaustive test of every possible profile or proof of a real lending outcome.
+
+
+## AI application helper
+
+The 23 agent tests use simulated model responses to verify that the model can choose different tool sequences, that model-written summaries are preserved, and that unsupported tools, duplicate calls, arbitrary arguments, missing evidence, malformed final output, timeouts, and unavailable inference cannot become successful reports. They also cover browser ownership, CSRF, report persistence, structured-output requests, and cloud-model rejection.
+
+Separate live checks ran the actual downloaded `qwen3:4b-instruct` model on the fictional loan examples for review, non-approval explanation, and next-step preparation. The model chose its tools and generated the final results. All 9 live scenario checks passed. See [the live traces](agent-scenarios.json) and [the setup and verification guide](application-helper.md).

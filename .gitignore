@@ -9,3 +9,6 @@ backups/
 *.sqlite3-wal
 *.sqlite3-shm
 db.sqlite3
+
+# Local AI runtime and downloaded model weights
+.local/

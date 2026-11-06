@@ -15,12 +15,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from loanapprover import views 
+from loanapprover import views, agent_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.index,name='index'),
     path('result/',views.result,name='result'),
+    path('helper/', agent_views.helper, name='helper'),
+    path('helper/runs/<int:run_id>/', agent_views.helper, name='helper_run'),
     path('applications/', views.history, name='history'),
     path('applications/<int:pk>/', views.application_detail, name='application_detail'),
 ]

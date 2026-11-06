@@ -36,8 +36,42 @@ If port 8000 is busy, use `python manage.py runserver 8001` and open http://127.
 2. Predicts approval with a Random Forest classifier and produces an experimental interest output with a separate Random Forest regressor.
 3. Saves the submitted values, prediction, interest output, timestamp, and model version into the existing `db.sqlite3` database.
 4. Shows the saved result and a history of applications belonging to the current browser. Refreshing the result does not create another submission. Submitting the form again creates a new record.
+5. Offers an optional AI helper that answers questions about a saved application, checks its details, and saves a guide for later retrieval.
 
 Email, phone, and co-applicant name are optional. Contact details are stored but **never sent to either model**. There are no external APIs, fonts, analytics, or UI libraries needed by the new pages.
+
+## AI application helper
+
+Select **Helper** in the sidebar to ask about a saved application. A real local language model chooses which tools to call, reads the results, and writes a summary and next-step checklist. LangGraph coordinates the model, tool execution, and response validation. Its generated reports and tool traces are saved in SQLite and can be reopened under **Recent guides**.
+
+The helper requires Ollama and a downloaded local model (`qwen3:4b-instruct` by default). There is **no rule-based fallback**: if inference fails, the site shows an error and does not save a fake AI result. The normal loan-prediction pages continue to work separately.
+
+After completing the Python setup above, install [Ollama](https://ollama.com/download). From the project folder, keep the inference service running in a separate terminal:
+
+```sh
+sh scripts/local_ai.sh serve
+```
+
+In your activated Python terminal, download the model once (approximately 2.5 GB), apply the database migrations, and start the website:
+
+```sh
+sh scripts/local_ai.sh pull
+python manage.py migrate
+python manage.py runserver
+```
+
+Open **http://127.0.0.1:8000/helper/** after saving an application in the same browser. Try questions such as:
+
+- “Explain my saved prediction.”
+- “What is my combined monthly income?”
+- “What does my loan amount represent in full units, and how many months is the term?”
+- “What should I check before contacting a lender?”
+
+The trained ML classifier supplies the loan estimate. The language model chooses read-only tools and generates the explanation; it cannot change the application or approve a loan. LangGraph validates the tool requests and answer, with bounded calls and retries. Saved reports reopen without another model call. No API key is needed, and the runtime, downloaded model weights, and local database are excluded from GitHub. A fresh clone starts with an empty database.
+
+See [local AI setup, architecture, and live test results](docs/application-helper.md) and [LangGraph code design and extension ideas](docs/langgraph-design.md).
+
+![AI application helper and generated report](docs/helper-desktop.jpg)
 
 ## Screenshots: how it works
 
@@ -82,6 +116,9 @@ The dashboard cards and form stack vertically on narrow screens. The same predic
 <p><strong>Saved prediction</strong></p>
 <img src="docs/result-mobile.jpg" alt="Mobile result page showing a saved loan prediction and its input summary" width="320">
 
+<p><strong>AI application helper</strong></p>
+<img src="docs/helper-mobile.jpg" alt="Mobile AI helper showing a saved application guide" width="320">
+
 </details>
 
 ## Dataset and model details
@@ -108,7 +145,7 @@ This is an educational demo, not a lending decision system. Dataset provenance a
 
 ## Verified results
 
-The completed upgrade was checked with all 15 Django tests passing, clean Django system and migration checks, and real browser submissions for approval and non-approval. Fictional browser test records are retained in SQLite as `Browser Demo`, `Browser Demo — second profile`, and `Layout Demo`, and `Saved Demo`. The redesigned desktop (1440 px) and mobile (390 px) layouts were inspected; the mobile form had no horizontal overflow.
+The completed upgrade was checked with all 38 Django tests passing, clean Django system and migration checks, and real browser submissions for approval and non-approval. Fictional browser test records are retained in SQLite as `Browser Demo`, `Browser Demo — second profile`, and `Layout Demo`, and `Saved Demo`. The redesigned desktop (1440 px) and mobile (390 px) layouts were inspected; the mobile form had no horizontal overflow.
 
 The loan holdout scored **82.11% accuracy**, **71.78% balanced accuracy**, versus **69.11% majority-baseline accuracy**, over 123 rows. Interest MAE was **0.00237** in the undocumented target units (mean-baseline MAE: **0.07263**). These numbers describe the supplied dataset, not lending performance in practice. Full details are in `artifacts/training_report.json`.
 
@@ -135,7 +172,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-The 15 tests cover real approval and non-approval examples, valid co-applicant-only income, invalid inputs, saved history and pagination, older-record retrieval, returning-browser access, separation between browsers, legacy-record access, non-duplicating result refresh, CSRF enforcement, missing-model handling, and training/inference feature order. See [tested scenarios](docs/testing.md) for details.
+The application tests cover real approval and non-approval examples, valid co-applicant-only income, invalid inputs, saved history and pagination, older-record retrieval, returning-browser access, separation between browsers, legacy-record access, non-duplicating result refresh, CSRF enforcement, missing-model handling, and training/inference feature order. Twenty-three helper tests cover real agent protocol behaviour with simulated responses, model-written reports, tool authorization, ownership, persistence, and failure handling. Nine live LangGraph/model scenarios also passed, including numerical questions, invalid inputs, unsupported requests, and an unavailable model. See [tested scenarios](docs/testing.md) and the [helper verification notes](docs/application-helper.md#live-verification) for details.
 
 ## Project structure
 
@@ -143,6 +180,8 @@ The 15 tests cover real approval and non-approval examples, valid co-applicant-o
 loanpredictor/          Django settings and routes
 loanapprover/          Forms, inference, database model, views, admin, tests
 loanapprover/migrations/  Database schema changes
+loanapprover/agent.py   Local model client and scoped application tools
+loanapprover/agent_graph.py  LangGraph model, tools, and validation workflow
 templates/             Shared layout, form, and result page
 static/css/app.css     Responsive interface, with no external assets
 train_models.py        Reproducible training and evaluation
@@ -151,7 +190,18 @@ modified.csv           Static loan dataset
 interest.csv           Static interest dataset
 db.sqlite3             Local database
 requirements.txt       Tested dependency versions
+scripts/               Local inference startup and live scenario checks
+docs/                  Screenshots, test evidence, and architecture notes
 ```
+
+## Possible next features
+
+These are extension ideas, not features already implemented:
+
+- **Source-backed Q&A:** use LangChain retrieval over reviewed guidance, with source links in answers.
+- **Document checklist:** use LangGraph to compare supplied information with a verified requirements list and explain missing items.
+- **Proposed corrections:** let the helper draft changes, pause for explicit user approval, then save an authorized update.
+- **What-if comparisons:** run a bounded set of hypothetical amounts or terms through the classifier without overwriting the original application.
 
 ## Troubleshooting and deployment
 
@@ -159,5 +209,6 @@ requirements.txt       Tested dependency versions
 - **“No such table: loanapprover_loanapplication”**: run `python manage.py migrate`.
 - **Missing Python package**: activate `.venv`, then run `python -m pip install -r requirements.txt`.
 - **Opening `/result/` sends you to the form**: this browser session has no saved application yet; submit the form first.
+- **Helper cannot prepare a guide**: keep Ollama running, run `sh scripts/local_ai.sh pull`, and confirm the Django terminal uses the same `LOAN_HELPER_MODEL` if you changed the default. The loan predictor works without the optional helper service.
 
 `runserver` and the default settings are for local development. Deployment needs an environment-provided `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, a comma-separated `DJANGO_ALLOWED_HOSTS`, HTTPS, secure cookies, static-file hosting (`python manage.py collectstatic`), and a production application server. Do not expose this academic demo as a real lending service.

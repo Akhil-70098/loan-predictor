@@ -1,0 +1,109 @@
+[
+  {
+    "mode": "local_ai",
+    "model": "qwen3:1.7b",
+    "goal": "review",
+    "question": "",
+    "title": "Check my saved application",
+    "summary": "The app has predicted an approval, but this is only an educational estimate. No lender has reviewed or decided this application through this app. The interest rate is unavailable, and a quote from your lender is recommended.",
+    "checklist": [
+      "Request a quote from your lender for a more accurate assessment.",
+      "Verify the details of your application through the app's interface.",
+      "Ensure all required documents are submitted for further review."
+    ],
+    "trace": [
+      {
+        "tool": "inspect_details",
+        "label": "Checked your saved details"
+      },
+      {
+        "tool": "read_estimate",
+        "label": "Read your saved estimate"
+      }
+    ],
+    "details": {
+      "valid": true,
+      "issues": []
+    },
+    "estimate": {
+      "outcome": "Approval predicted",
+      "meaning": "This is only an educational app estimate. No lender has reviewed or decided this application through this app.",
+      "interest": "Interest rate unavailable. Request a quote from your lender."
+    },
+    "notice": "",
+    "generation": "model_written",
+    "elapsed_seconds": 2.22
+  },
+  {
+    "mode": "local_ai",
+    "model": "qwen3:1.7b",
+    "goal": "explain",
+    "question": "",
+    "title": "Help me understand my estimate",
+    "summary": "The estimated outcome for your loan application is non-approval. This is an academic prediction and not a real lender decision. No lender has reviewed or approved your application through this app. The loan amount and term are not verified, and no document requirements are known. A lender would need to review eligibility and provide a rate quote. This app only produces estimates, and no real decision has been made.",
+    "checklist": [
+      "Check if the loan amount and term are correctly entered (in thousands and months, respectively).",
+      "Verify if any documents are required by the lender.",
+      "Ask the lender for a rate quote if not already provided.",
+      "Create a new profile with corrected details if needed."
+    ],
+    "trace": [
+      {
+        "tool": "read_estimate",
+        "label": "Read your saved estimate"
+      },
+      {
+        "tool": "inspect_details",
+        "label": "Checked your saved details"
+      },
+      {
+        "tool": "read_guidance",
+        "label": "Checked the application guidance"
+      }
+    ],
+    "details": {
+      "valid": true,
+      "issues": []
+    },
+    "estimate": {
+      "outcome": "Non-approval predicted",
+      "meaning": "This is only an educational app estimate. No lender has reviewed or decided this application through this app.",
+      "interest": "Interest rate unavailable. Request a quote from your lender."
+    },
+    "notice": "",
+    "generation": "model_written",
+    "elapsed_seconds": 3.22
+  },
+  {
+    "mode": "local_ai",
+    "model": "qwen3:1.7b",
+    "goal": "prepare",
+    "question": "",
+    "title": "Help me prepare my next steps",
+    "summary": "Your next steps should include reviewing the loan details and ensuring all required documents are prepared. Since the app does not verify the actual loan amount, term, or currency, you should confirm these details with the lender. Additionally, you should ask the lender for any interest rate quote and ensure you have all necessary documents ready for review.",
+    "checklist": [
+      "Confirm the loan amount and term with the lender.",
+      "Prepare all required documents for the lender's review.",
+      "Ask the lender for an interest rate quote.",
+      "Create a new profile with corrected details if needed."
+    ],
+    "trace": [
+      {
+        "tool": "inspect_details",
+        "label": "Checked your saved details"
+      },
+      {
+        "tool": "read_guidance",
+        "label": "Checked the application guidance"
+      }
+    ],
+    "details": {
+      "valid": true,
+      "issues": []
+    },
+    "estimate": null,
+    "notice": "",
+    "generation": "model_written",
+    "elapsed_seconds": 1.68
+  }
+]

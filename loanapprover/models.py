@@ -18,3 +18,15 @@ class LoanApplication(models.Model):
 
     def __str__(self):
         return f'Application {self.pk}: {self.applicant_name}'
+
+
+class ApplicationGuideRun(models.Model):
+    browser_owner = models.UUIDField(db_index=True, editable=False)
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='guide_runs')
+    created_at = models.DateTimeField(auto_now_add=True)
+    goal = models.CharField(max_length=20)
+    mode = models.CharField(max_length=24)
+    report = models.JSONField()
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
