@@ -37,6 +37,13 @@ If port 8000 is busy, use `python manage.py runserver 8001` and open http://127.
 3. Saves the submitted values, prediction, interest output, timestamp, and model version into the existing `db.sqlite3` database.
 4. Shows the saved result and a history of applications belonging to the current browser. Refreshing the result does not create another submission. Submitting the form again creates a new record.
 5. Offers an optional AI helper that answers questions about a saved application, checks its details, and saves a guide for later retrieval.
+6. Supports light and dark themes across the dashboard, application form, saved results, history, and AI helper.
+
+### Switch appearance
+
+Select the **LP profile icon** in the top-right corner, then switch **Dark mode** on or off. The choice is remembered in this browser across page navigation and reloads. You can use Tab and Space/Enter to operate the controls; Escape or a click outside closes the menu. If browser storage is disabled, the toggle still works for the current page.
+
+![Dark mode with the profile appearance menu open](docs/dark-mode.jpg)
 
 Email, phone, and co-applicant name are optional. Contact details are stored but **never sent to either model**. There are no external APIs, fonts, analytics, or UI libraries needed by the new pages.
 

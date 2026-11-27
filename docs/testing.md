@@ -1,5 +1,9 @@
 # Tested scenarios
 
+## Appearance checks
+
+The profile menu's dark-mode switch was verified in the browser on 27 November 2026: switching on and off, persistence after navigation and reload, keyboard Space activation, Escape dismissal, and dark palettes on results, history, and the helper. At a 390 px viewport, the menu stayed within the screen and the helper had no horizontal page overflow. Appearance is browser-local and does not need a database migration.
+
 Run `python manage.py test` from the activated environment. The current suite contains **38 tests** (15 core application tests and 23 agent tests). It uses a temporary test database and does not populate or clear the application’s real SQLite records.
 
 | Scenario | Verified behaviour |
